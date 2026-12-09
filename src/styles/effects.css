@@ -1,0 +1,500 @@
+/* ==========================================================================
+   Phase 3 — Cinematic Florals, Warm Light Rays, Petals & Rose-Gold Particles
+   Layering hierarchy inside .reveal-screen:
+     1: CinematicLighting (background warm rays & ambient glow)
+     2: FloralCorners (4 corners: sway, bloom, gentle float, subtle parallax)
+     3: Couple photographs slot (ready for Phase 2)
+     4: FloatingPetalsCanvas (8-16s continuous translucent ivory/blush petals)
+     5: RoseGoldParticlesCanvas (6-14s rose-gold dust & subtle star sparkles)
+     6: Couple names & typography (.couple-reveal)
+   ========================================================================== */
+
+.reveal-screen {
+  isolation: isolate;
+}
+
+.couple-photos-slot {
+  position: relative;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.couple-reveal {
+  z-index: 6;
+}
+
+/* ==========================================================================
+   Layer 1: Cinematic Lighting (5-10s Smooth Warm Light Transitions)
+   ========================================================================== */
+
+.cinematic-lighting {
+  position: fixed;
+  inset: -15%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1400ms ease;
+}
+
+.cinematic-lighting--active {
+  opacity: 1;
+}
+
+.lighting-ambient-bloom {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 62% 52% at 50% 46%,
+    rgba(255, 252, 249, 0.9) 0%,
+    rgba(247, 232, 224, 0.28) 48%,
+    transparent 82%
+  );
+  animation: ambientGlowCycle 11.5s ease-in-out infinite alternate;
+  will-change: opacity, transform;
+}
+
+.lighting-ray {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  pointer-events: none;
+  transform-origin: top center;
+  will-change: transform, opacity;
+  /* Softly feather horizontal edges so light shafts look natural, never rectangular */
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.65) 28%,
+    #000 50%,
+    rgba(0, 0, 0, 0.65) 72%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.65) 28%,
+    #000 50%,
+    rgba(0, 0, 0, 0.65) 72%,
+    transparent 100%
+  );
+}
+
+.lighting-ray--primary {
+  left: 18%;
+  width: 34%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 248, 242, 0.48) 0%,
+    rgba(242, 217, 206, 0.16) 55%,
+    transparent 90%
+  );
+  transform: rotate(-22deg) translate3d(0, 0, 0);
+  animation: rayDriftPrimary 10.6s ease-in-out infinite alternate;
+}
+
+.lighting-ray--secondary {
+  left: 46%;
+  width: 24%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 250, 246, 0.42) 0%,
+    rgba(235, 203, 190, 0.14) 52%,
+    transparent 88%
+  );
+  transform: rotate(-17deg) translate3d(0, 0, 0);
+  animation: rayDriftSecondary 12.8s ease-in-out infinite alternate-reverse;
+}
+
+.lighting-ray--accent {
+  right: 16%;
+  width: 20%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 249, 244, 0.34) 0%,
+    rgba(227, 189, 174, 0.11) 48%,
+    transparent 85%
+  );
+  transform: rotate(-26deg) translate3d(0, 0, 0);
+  animation: rayDriftAccent 9.4s ease-in-out infinite alternate;
+}
+
+/* Delicate optical lens flare / warm champagne-rose highlight */
+.lighting-flare-orb {
+  position: absolute;
+  top: 14%;
+  left: 34%;
+  width: clamp(220px, 34vw, 460px);
+  height: clamp(220px, 34vw, 460px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(249, 229, 219, 0.34) 0%,
+    rgba(218, 171, 154, 0.12) 42%,
+    transparent 74%
+  );
+  animation: lensFlareDrift 13.5s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+.lighting-rose-highlight {
+  position: absolute;
+  bottom: 16%;
+  right: 22%;
+  width: clamp(180px, 28vw, 380px);
+  height: clamp(180px, 28vw, 380px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(236, 198, 183, 0.2) 0%,
+    rgba(215, 163, 144, 0.08) 48%,
+    transparent 76%
+  );
+  animation: roseHighlightCycle 10.2s ease-in-out infinite alternate-reverse;
+  will-change: transform, opacity;
+}
+
+@keyframes ambientGlowCycle {
+  0% {
+    opacity: 0.72;
+    transform: scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes rayDriftPrimary {
+  0% {
+    opacity: 0.42;
+    transform: rotate(-24deg) translate3d(-1.5%, 0, 0);
+  }
+  100% {
+    opacity: 0.78;
+    transform: rotate(-19deg) translate3d(2%, 0, 0);
+  }
+}
+
+@keyframes rayDriftSecondary {
+  0% {
+    opacity: 0.35;
+    transform: rotate(-19deg) translate3d(1.5%, 0, 0);
+  }
+  100% {
+    opacity: 0.7;
+    transform: rotate(-14deg) translate3d(-1.5%, 0, 0);
+  }
+}
+
+@keyframes rayDriftAccent {
+  0% {
+    opacity: 0.28;
+    transform: rotate(-28deg) translate3d(-1%, 0, 0);
+  }
+  100% {
+    opacity: 0.62;
+    transform: rotate(-23deg) translate3d(1.5%, 0, 0);
+  }
+}
+
+@keyframes lensFlareDrift {
+  0% {
+    opacity: 0.35;
+    transform: translate3d(-4%, -2%, 0) scale(0.94);
+  }
+  50% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0.45;
+    transform: translate3d(8%, 5%, 0) scale(1.08);
+  }
+}
+
+@keyframes roseHighlightCycle {
+  0% {
+    opacity: 0.32;
+    transform: translate3d(3%, 2%, 0) scale(0.95);
+  }
+  100% {
+    opacity: 0.68;
+    transform: translate3d(-4%, -3%, 0) scale(1.06);
+  }
+}
+
+/* ==========================================================================
+   Layer 2: 4-Corner Animated Floral Compositions (5-9s Sway & Bloom)
+   ========================================================================== */
+
+.floral-corners {
+  --floral-px: 0px;
+  --floral-py: 0px;
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 1250ms cubic-bezier(0.22, 1, 0.36, 1) 180ms;
+}
+
+.floral-corners--active {
+  opacity: 1;
+}
+
+.floral-corner {
+  position: absolute;
+  pointer-events: none;
+}
+
+.floral-corner--top-left {
+  top: -9.5%;
+  left: -3%;
+  width: clamp(155px, 24vw, 325px);
+}
+
+.floral-corner--top-right {
+  top: -8%;
+  right: -3.5%;
+  width: clamp(148px, 23vw, 315px);
+}
+
+.floral-corner--bottom-left {
+  bottom: -1.5%;
+  left: -1.5%;
+  width: clamp(150px, 23vw, 305px);
+}
+
+.floral-corner--bottom-right {
+  bottom: -2%;
+  right: -1.5%;
+  width: clamp(175px, 28vw, 385px);
+}
+
+/* Parallax translation layers */
+.floral-parallax {
+  position: relative;
+  width: 100%;
+  will-change: transform;
+}
+
+.floral-parallax--far {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(
+    calc(var(--floral-px) * 0.45),
+    calc(var(--floral-py) * 0.45),
+    0
+  );
+}
+
+.floral-parallax--near {
+  transform: translate3d(var(--floral-px), var(--floral-py), 0);
+}
+
+.floral-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 18px rgba(132, 92, 78, 0.08));
+}
+
+.floral-img--depth {
+  opacity: 0.32;
+  filter: blur(0.6px);
+}
+
+/* Sway animations (5.8s - 8.8s staggered intervals) */
+.floral-sway {
+  will-change: transform;
+}
+
+.floral-sway--tl {
+  transform-origin: 18% 10%;
+  animation: swayTopLeft 8.8s ease-in-out infinite alternate;
+}
+
+.floral-sway--tl-depth {
+  transform-origin: 14% 8%;
+  animation: swayTopLeftDepth 11.4s ease-in-out infinite alternate-reverse;
+}
+
+.floral-sway--tr {
+  transform-origin: 78% 8%;
+  animation: swayTopRight 9.6s ease-in-out infinite alternate;
+}
+
+.floral-sway--tr-depth {
+  transform-origin: 82% 8%;
+  animation: swayTopRightDepth 11.9s ease-in-out infinite alternate-reverse;
+}
+
+.floral-sway--bl {
+  transform-origin: 18% 92%;
+  animation: swayBottomLeft 9.2s ease-in-out infinite alternate;
+}
+
+.floral-sway--br {
+  transform-origin: 82% 92%;
+  animation: swayBottomRight 10.6s ease-in-out infinite alternate-reverse;
+}
+
+/* Subtle flower blooming / breathing pulse (7.6s - 10.4s) */
+.floral-bloom {
+  will-change: transform;
+}
+
+.floral-bloom--tl {
+  transform-origin: 25% 20%;
+  animation: bloomBreathe 7.6s ease-in-out infinite alternate;
+}
+
+.floral-bloom--tr {
+  transform-origin: 72% 22%;
+  animation: bloomBreathe 8.8s ease-in-out infinite alternate-reverse;
+}
+
+.floral-bloom--bl {
+  transform-origin: 45% 65%;
+  animation: bloomBreathe 9.4s ease-in-out infinite alternate;
+}
+
+.floral-bloom--br {
+  transform-origin: 55% 60%;
+  animation: bloomBreathe 10.4s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes swayTopLeft {
+  0% {
+    transform: rotate(-1.6deg) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: rotate(2.1deg) translate3d(4px, 3px, 0);
+  }
+}
+
+@keyframes swayTopLeftDepth {
+  0% {
+    transform: scale(1.06) rotate(1.5deg) translate3d(-4px, 2px, 0);
+  }
+  100% {
+    transform: scale(1.06) rotate(-1.8deg) translate3d(3px, 5px, 0);
+  }
+}
+
+@keyframes swayTopRight {
+  0% {
+    transform: rotate(1.8deg) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: rotate(-2deg) translate3d(-4px, 4px, 0);
+  }
+}
+
+@keyframes swayTopRightDepth {
+  0% {
+    transform: scale(1.05) rotate(-1.4deg) translate3d(3px, 2px, 0);
+  }
+  100% {
+    transform: scale(1.05) rotate(1.9deg) translate3d(-3px, 5px, 0);
+  }
+}
+
+@keyframes swayBottomLeft {
+  0% {
+    transform: rotate(-1.5deg) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: rotate(1.9deg) translate3d(3px, -4px, 0);
+  }
+}
+
+@keyframes swayBottomRight {
+  0% {
+    transform: rotate(1.6deg) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: rotate(-1.8deg) translate3d(-4px, -3px, 0);
+  }
+}
+
+@keyframes bloomBreathe {
+  0% {
+    transform: scale(0.988);
+  }
+  100% {
+    transform: scale(1.024);
+  }
+}
+
+/* ==========================================================================
+   Layers 4 & 5: Canvas Petals & Rose-Gold Particles
+   ========================================================================== */
+
+.effects-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1300ms ease 220ms;
+}
+
+.effects-canvas--petals {
+  z-index: 4;
+}
+
+.effects-canvas--particles {
+  z-index: 5;
+}
+
+.effects-canvas--active {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Mobile & Compact Framing Adjustments (Keep Center Names Unobstructed)
+   ========================================================================== */
+
+@media (max-width: 640px) {
+  .floral-corner--top-left {
+    top: -6.5%;
+    left: -5%;
+    width: clamp(138px, 38vw, 185px);
+  }
+
+  .floral-corner--top-right {
+    top: -5.5%;
+    right: -5%;
+    width: clamp(132px, 37vw, 180px);
+  }
+
+  .floral-corner--bottom-left {
+    bottom: -1%;
+    left: -3%;
+    width: clamp(132px, 38vw, 175px);
+  }
+
+  .floral-corner--bottom-right {
+    bottom: -1.5%;
+    right: -3%;
+    width: clamp(152px, 44vw, 205px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lighting-ambient-bloom,
+  .lighting-ray,
+  .lighting-flare-orb,
+  .lighting-rose-highlight,
+  .floral-sway,
+  .floral-bloom {
+    animation: none !important;
+  }
+
+  .effects-canvas {
+    display: none;
+  }
+}

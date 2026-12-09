@@ -1,0 +1,55 @@
+:root {
+  --color-white: #ffffff;
+  --color-ivory: #fdfaf8;
+  --color-ivory-wall-left: #ede4e5;
+  --color-ivory-wall-mid: #f1e7e8;
+  --color-ivory-wall-right: #f4e9ea;
+  --color-rose-gold: #b87c68;
+  --color-rose-gold-light: #d7a390;
+  --color-rose-gold-deep: #8f5745;
+  --color-copper-pink: #c98f7c;
+  --color-warm-shadow: rgba(116, 86, 76, 0.14);
+
+  --font-serif-display: "Cinzel", "Cormorant Garamond", "Palatino Linotype",
+    "Book Antiqua", Georgia, serif;
+  --font-serif-editorial: "Cormorant Garamond", "Palatino Linotype", Georgia,
+    serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  overflow: hidden;
+  background-color: var(--color-white);
+  color: var(--color-rose-gold-deep);
+  font-family: var(--font-serif-editorial);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.invitation-app {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  /* Seamless sunlit ivory-to-pure-white sanctuary across the full interior depth */
+  background: radial-gradient(
+    ellipse 70% 58% at 50% 48%,
+    #ffffff 0%,
+    #fefcfb 58%,
+    #f8f2f0 100%
+  );
+}

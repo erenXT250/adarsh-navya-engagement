@@ -1,0 +1,1001 @@
+/* ==========================================================================
+   3D Hinged Double-Door Entrance + Forward Camera Push Choreography
+   Master Reference: Opulent Rose-Gold Marble Double Doors.psd (941 x 1670)
+   ========================================================================== */
+
+.welcome-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  /* Transparent so the open doorway reveals the real RevealScreen behind it */
+  background: transparent;
+}
+
+.welcome-screen--interactive {
+  pointer-events: auto;
+}
+
+.welcome-screen--opening {
+  pointer-events: none;
+}
+
+.welcome-screen--hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Camera dolly rig: holds the exterior walls + 3D perspective doorway */
+.entrance-camera-rig {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100vw;
+  height: 100dvh;
+  transform-origin: 50% 48%;
+  transform: scale(1) translate3d(0, 0, 0);
+  opacity: 1;
+  will-change: transform, opacity;
+  transition:
+    transform 2500ms cubic-bezier(0.45, 0.04, 0.42, 1),
+    opacity 1150ms ease;
+}
+
+.entrance-camera-rig--dolly {
+  transform: scale(3.9) translate3d(0, 0, 0);
+}
+
+.entrance-camera-rig--fading {
+  transform: scale(3.9) translate3d(0, 0, 0);
+  opacity: 0;
+}
+
+/* Portrait-proportioned 3D architectural portal matching 941:1670 PSD */
+.door-stage {
+  position: relative;
+  height: 100dvh;
+  width: calc(100dvh * 941 / 1670);
+  flex-shrink: 0;
+  /* Proportional 35mm architectural lens perspective across desktop and mobile */
+  perspective: 135dvh;
+  perspective-origin: 50% 48%;
+  transform-style: preserve-3d;
+}
+
+/* Seamless exterior ivory marble foyer walls flanking the 941:1670 portal at z=+2px */
+.exterior-wall {
+  position: absolute;
+  top: -10vh;
+  bottom: -10vh;
+  width: 100vw;
+  pointer-events: none;
+  backface-visibility: hidden;
+}
+
+.exterior-wall--left {
+  right: 98.8%;
+  transform: translateZ(2px);
+  background:
+    radial-gradient(
+      ellipse 80% 60% at 100% 42%,
+      rgba(255, 252, 251, 0.35) 0%,
+      transparent 75%
+    ),
+    linear-gradient(
+      90deg,
+      #ebe2e3 0%,
+      var(--color-ivory-wall-left) 65%,
+      #eee4e5 100%
+    );
+}
+
+.exterior-wall--right {
+  left: 98.8%;
+  transform: translateZ(2px);
+  background:
+    radial-gradient(
+      ellipse 80% 60% at 0% 42%,
+      rgba(255, 252, 251, 0.35) 0%,
+      transparent 75%
+    ),
+    linear-gradient(
+      90deg,
+      var(--color-ivory-wall-right) 0%,
+      #efe5e6 40%,
+      #ece2e3 100%
+    );
+}
+
+/* Subtle architectural floor & jamb shadows inside the entrance opening */
+.doorway-depth-shadows {
+  position: absolute;
+  left: 1.8%;
+  top: 1.2%;
+  width: 96.4%;
+  height: 97.6%;
+  z-index: 1;
+  transform: translateZ(-2px);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1200ms ease 240ms;
+}
+
+.door-stage--open .doorway-depth-shadows {
+  opacity: 1;
+}
+
+.doorway-jamb-shadow {
+  position: absolute;
+  top: 20%;
+  bottom: 0;
+  width: 8%;
+}
+
+.doorway-jamb-shadow--left {
+  left: 0;
+  background: linear-gradient(
+    to right,
+    rgba(116, 86, 76, 0.14) 0%,
+    rgba(116, 86, 76, 0.04) 45%,
+    transparent 100%
+  );
+}
+
+.doorway-jamb-shadow--right {
+  right: 0;
+  background: linear-gradient(
+    to left,
+    rgba(116, 86, 76, 0.14) 0%,
+    rgba(116, 86, 76, 0.04) 45%,
+    transparent 100%
+  );
+}
+
+.doorway-threshold-shadow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5.5%;
+  background: linear-gradient(
+    to top,
+    rgba(116, 86, 76, 0.14) 0%,
+    rgba(116, 86, 76, 0.05) 45%,
+    transparent 100%
+  );
+}
+
+/* Arched marble & rose-gold doorframe positioned at z=+4px in front of swinging leaves */
+.arch-frame-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateZ(4px);
+}
+
+.arch-frame-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 1.4%,
+    #000 98.6%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 1.4%,
+    #000 98.6%,
+    transparent 100%
+  );
+}
+
+/* ==========================================================================
+   3D Hinged Door Leaves — True Outer-Edge Hinge Rotation (rotateY)
+   Left hinge at outer left vertical edge (+rotateY = inward into -Z room)
+   Right hinge at outer right vertical edge (-rotateY = inward into -Z room)
+   ========================================================================== */
+
+.door-leaf {
+  position: absolute;
+  top: 1.137725%;
+  height: 97.305389%;
+  transform-style: preserve-3d;
+  pointer-events: none;
+  will-change: transform;
+  transform: rotateY(0deg);
+  transition: transform 3600ms cubic-bezier(0.26, 0.04, 0.22, 1) 220ms;
+}
+
+.door-leaf--left {
+  left: 1.700319%;
+  width: 48.352816%;
+  transform-origin: left center;
+}
+
+.door-leaf--right {
+  left: 49.946865%;
+  width: 48.565356%;
+  transform-origin: right center;
+}
+
+/* Rotate inward into the room (~108deg) around the outer vertical hinges */
+.door-stage--open .door-leaf--left {
+  transform: rotateY(108deg);
+}
+
+.door-stage--open .door-leaf--right {
+  transform: rotateY(-108deg);
+}
+
+/* Front face of each door leaf (original PSD artwork + handles) */
+.door-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  pointer-events: none;
+}
+
+.door-face--front {
+  transform: translateZ(0px);
+}
+
+.door-panel-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+/* Dynamic warm-grey light falloff masked strictly to the door silhouette */
+.door-lighting-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 2400ms ease 280ms;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.door-lighting-veil--left {
+  -webkit-mask-image: url("/assets/doors/left-door.png");
+  mask-image: url("/assets/doors/left-door.png");
+  background: linear-gradient(
+    to right,
+    rgba(96, 70, 62, 0.08) 0%,
+    rgba(96, 70, 62, 0.18) 55%,
+    rgba(96, 70, 62, 0.28) 100%
+  );
+}
+
+.door-lighting-veil--right {
+  -webkit-mask-image: url("/assets/doors/right-door.png");
+  mask-image: url("/assets/doors/right-door.png");
+  background: linear-gradient(
+    to left,
+    rgba(96, 70, 62, 0.08) 0%,
+    rgba(96, 70, 62, 0.18) 55%,
+    rgba(96, 70, 62, 0.28) 100%
+  );
+}
+
+.door-stage--open .door-lighting-veil {
+  opacity: 1;
+}
+
+/* Back face of each door leaf (visible past 90deg, masked cleanly to door arch) */
+.door-face--back {
+  transform: translateZ(-14px) rotateY(180deg) scaleX(-1);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  background: linear-gradient(
+    180deg,
+    #f1e8e6 0%,
+    #e8dcd9 55%,
+    #ded0cc 100%
+  );
+}
+
+.door-face--back--left {
+  -webkit-mask-image: url("/assets/doors/left-door.png");
+  mask-image: url("/assets/doors/left-door.png");
+}
+
+.door-face--back--right {
+  -webkit-mask-image: url("/assets/doors/right-door.png");
+  mask-image: url("/assets/doors/right-door.png");
+}
+
+/* 3D Door slab thickness along inner vertical meeting edge (14px deep into -Z) */
+.door-edge-thickness {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    #e5d6d3 0%,
+    #f4ebea 28%,
+    #ce9581 48%,
+    #f4ebea 68%,
+    #ddd0cd 100%
+  );
+  box-shadow: inset 0 0 4px rgba(116, 86, 76, 0.22);
+}
+
+.door-edge-thickness--left {
+  right: 0;
+  transform-origin: right center;
+  transform: rotateY(-90deg);
+}
+
+.door-edge-thickness--right {
+  left: 0;
+  transform-origin: left center;
+  transform: rotateY(90deg);
+}
+
+/* Subtle vertical hinge shadow along the outer jamb edge as doors open */
+.door-hinge-shadow {
+  position: absolute;
+  top: 18%;
+  bottom: 0;
+  width: 16px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1300ms ease 220ms;
+}
+
+.door-hinge-shadow--left {
+  left: 0;
+  background: linear-gradient(
+    to right,
+    rgba(96, 70, 62, 0.22) 0%,
+    transparent 100%
+  );
+}
+
+.door-hinge-shadow--right {
+  right: 0;
+  background: linear-gradient(
+    to left,
+    rgba(96, 70, 62, 0.22) 0%,
+    transparent 100%
+  );
+}
+
+.door-stage--open .door-hinge-shadow {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   PSD Ornamental Layers (Florals on Frame Plane & Engagement Crest on Doors)
+   ========================================================================== */
+
+.florals-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateZ(8px);
+}
+
+.psd-ornament {
+  position: absolute;
+  pointer-events: none;
+  display: block;
+  object-fit: fill;
+}
+
+.psd-ornament--top-flower {
+  left: -18.597237%;
+  top: -6.047904%;
+  width: 49.521785%;
+  height: 27.185629%;
+  transform-origin: 22% 14%;
+  animation: frontSwayTopLeft 8.6s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.psd-ornament--bottom-left-flower {
+  left: -2.019129%;
+  top: 74.790419%;
+  width: 33.262487%;
+  height: 25.209581%;
+  transform-origin: 18% 92%;
+  animation: frontSwayBottomLeft 9.8s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.psd-ornament--bottom-right-flower {
+  left: 50.053135%;
+  top: 78.802395%;
+  width: 56.004251%;
+  height: 24.431138%;
+  transform-origin: 82% 92%;
+  animation: frontSwayBottomRight 10.8s ease-in-out infinite alternate-reverse;
+  will-change: transform;
+}
+
+@keyframes frontSwayTopLeft {
+  0% {
+    transform: rotate(-1.2deg) translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: rotate(1.6deg) translate3d(3px, 2px, 0) scale(1.015);
+  }
+}
+
+@keyframes frontSwayBottomLeft {
+  0% {
+    transform: rotate(-1.1deg) translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: rotate(1.4deg) translate3d(2px, -3px, 0) scale(1.016);
+  }
+}
+
+@keyframes frontSwayBottomRight {
+  0% {
+    transform: rotate(1.2deg) translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: rotate(-1.5deg) translate3d(-3px, -2px, 0) scale(1.016);
+  }
+}
+
+.engagement-crest {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateZ(12px);
+  will-change: opacity, transform;
+  transition:
+    opacity 680ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 780ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.door-stage--open .engagement-crest {
+  opacity: 0;
+  transform: translateZ(12px) translate3d(0, -8px, 0) scale(0.985);
+}
+
+.psd-ornament--glow {
+  left: 10.095643%;
+  top: 22.215569%;
+  width: 76.195537%;
+  height: 23.712575%;
+}
+
+.psd-ornament--rings {
+  left: 38.894793%;
+  top: 22.095808%;
+  width: 22.422954%;
+  height: 2.694611%;
+}
+
+.psd-ornament--title {
+  left: 18.597237%;
+  top: 27.42515%;
+  width: 64.080765%;
+  height: 13.233533%;
+}
+
+.psd-ornament--divider {
+  left: 36.025505%;
+  top: 41.796407%;
+  width: 27.94899%;
+  height: 1.257485%;
+}
+
+/* ==========================================================================
+   Central OPEN INVITATION Button
+   ========================================================================== */
+
+.open-btn-anchor {
+  position: absolute;
+  left: 50%;
+  top: 76.7%;
+  transform: translateZ(16px) translate3d(-50%, -50%, 0);
+  transition:
+    opacity 580ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 640ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.door-stage--open .open-btn-anchor {
+  opacity: 0;
+  transform: translateZ(16px) translate3d(-50%, -50%, 0) scale(0.95);
+  pointer-events: none;
+}
+
+.open-invitation-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: clamp(198px, 24.5dvh, 276px);
+  min-height: 44px;
+  padding: clamp(11px, 1.35dvh, 15px) clamp(26px, 3.2dvh, 38px);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(253, 249, 246, 0.97) 100%
+  );
+  border: 1px solid rgba(190, 128, 106, 0.78);
+  border-radius: 2px;
+  box-shadow:
+    0 6px 24px rgba(132, 92, 78, 0.09),
+    0 1px 3px rgba(132, 92, 78, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  overflow: hidden;
+  outline: none;
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 320ms ease,
+    box-shadow 320ms ease;
+}
+
+.open-invitation-btn::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(201, 143, 124, 0.28);
+  pointer-events: none;
+  transition: border-color 320ms ease;
+}
+
+.open-invitation-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(227, 179, 160, 0.22) 50%,
+    transparent 80%
+  );
+  transform: skewX(-18deg);
+  pointer-events: none;
+  transition: left 680ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.open-invitation-btn__label {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-serif-display);
+  font-size: clamp(11px, 1.38dvh, 13.5px);
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--color-rose-gold-deep);
+  background: linear-gradient(
+    180deg,
+    #a86c57 0%,
+    #8d5543 52%,
+    #b1745f 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transition: letter-spacing 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.open-invitation-btn:hover {
+  transform: translateY(-2px);
+  border-color: rgba(184, 124, 104, 0.96);
+  box-shadow:
+    0 10px 28px rgba(154, 102, 84, 0.16),
+    0 2px 6px rgba(154, 102, 84, 0.1),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+}
+
+.open-invitation-btn:hover::before {
+  border-color: rgba(190, 128, 106, 0.48);
+}
+
+.open-invitation-btn:hover::after {
+  left: 145%;
+}
+
+.open-invitation-btn:hover .open-invitation-btn__label {
+  letter-spacing: 0.27em;
+  text-indent: 0.27em;
+}
+
+.open-invitation-btn:active {
+  transform: translateY(0.5px) scale(0.975);
+  box-shadow:
+    0 3px 12px rgba(132, 92, 78, 0.12),
+    inset 0 1px 2px rgba(143, 87, 69, 0.08);
+  transition-duration: 110ms;
+}
+
+.open-invitation-btn:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--color-white),
+    0 0 0 3.5px var(--color-rose-gold),
+    0 8px 24px rgba(154, 102, 84, 0.16);
+}
+
+/* ==========================================================================
+   Front Ambient Overlay (Warm Light Rays, Petals & Rose-Gold Dust in Front)
+   ========================================================================== */
+
+.front-ambient-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.front-ambient-layer--active {
+  opacity: 1;
+}
+
+.front-light-ray {
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  pointer-events: none;
+  transform-origin: top center;
+  will-change: transform, opacity;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.65) 30%,
+    #000 50%,
+    rgba(0, 0, 0, 0.65) 70%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.65) 30%,
+    #000 50%,
+    rgba(0, 0, 0, 0.65) 70%,
+    transparent 100%
+  );
+}
+
+.front-light-ray--left {
+  left: 22%;
+  width: 34%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 249, 244, 0.45) 0%,
+    rgba(241, 212, 198, 0.14) 55%,
+    transparent 90%
+  );
+  animation: frontRayLeft 10.5s ease-in-out infinite alternate;
+}
+
+.front-light-ray--right {
+  right: 18%;
+  width: 26%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 251, 247, 0.36) 0%,
+    rgba(232, 196, 181, 0.1) 50%,
+    transparent 88%
+  );
+  animation: frontRayRight 12.8s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes frontRayLeft {
+  0% {
+    opacity: 0.36;
+    transform: rotate(-23deg) translate3d(-2%, 0, 0);
+  }
+  100% {
+    opacity: 0.72;
+    transform: rotate(-18deg) translate3d(2%, 0, 0);
+  }
+}
+
+@keyframes frontRayRight {
+  0% {
+    opacity: 0.28;
+    transform: rotate(-19deg) translate3d(1.5%, 0, 0);
+  }
+  100% {
+    opacity: 0.6;
+    transform: rotate(-14deg) translate3d(-1.5%, 0, 0);
+  }
+}
+
+.front-effects-canvas {
+  transition-delay: 0ms;
+}
+
+/* ==========================================================================
+   Interior Invitation Reveal Screen (Exists Behind Doors; Dollies Forward)
+   ========================================================================== */
+
+.reveal-screen {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  /* Transparent so background sanctuary radial glow shines seamlessly */
+  background: transparent;
+}
+
+.reveal-screen--scrollable {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(184, 124, 104, 0.32) transparent;
+}
+
+.reveal-screen--scrollable::-webkit-scrollbar {
+  width: 6px;
+}
+
+.reveal-screen--scrollable::-webkit-scrollbar-thumb {
+  background: rgba(184, 124, 104, 0.3);
+  border-radius: 3px;
+}
+
+/* Soft ambient atmospheric depth veil inside the doorway before camera enters */
+.reveal-atmosphere-veil {
+  position: fixed;
+  inset: -20%;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 52% 62% at 50% 48%,
+    rgba(247, 239, 237, 0.22) 0%,
+    rgba(235, 224, 222, 0.38) 100%
+  );
+  opacity: 1;
+  transition: opacity 1800ms ease;
+}
+
+.reveal-screen--settled .reveal-atmosphere-veil {
+  opacity: 0;
+}
+
+/* Couple Names Showcase — Stage 5 Rose-Gold Typography Animation */
+.couple-reveal {
+  position: relative;
+  z-index: 6;
+  max-width: min(92vw, 680px);
+  /* Centered in viewport during Stage 5 name reveal, then crowns the Hero portrait */
+  transform: translate3d(0, clamp(18dvh, 22dvh, 24dvh), 0);
+  transition: transform 1200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.couple-reveal--crowned {
+  transform: translate3d(0, 0, 0);
+}
+
+.couple-reveal__dolly-scale {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: clamp(8px, 1.5dvh, 14px);
+  transform-origin: center center;
+  transform: scale(0.88) translate3d(0, 0, 0);
+  transition: transform 2700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-screen--approaching .couple-reveal__dolly-scale {
+  transform: scale(1) translate3d(0, 0, 0);
+}
+
+.couple-reveal__rule {
+  display: block;
+  width: clamp(64px, 14vw, 120px);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--color-rose-gold-light) 50%,
+    transparent 100%
+  );
+  opacity: 0;
+  transform: scaleX(0.35);
+  transition:
+    opacity 1300ms ease,
+    transform 1450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.couple-reveal__rule--top {
+  margin-bottom: clamp(6px, 1.2dvh, 12px);
+}
+
+.couple-reveal__rule--bottom {
+  margin-top: clamp(6px, 1.2dvh, 12px);
+  transition-delay: 580ms;
+}
+
+.couple-reveal__name {
+  font-family: var(--font-serif-editorial);
+  font-size: clamp(2.35rem, 6.2vw, 4.7rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: 0.08em;
+  color: var(--color-rose-gold-deep);
+  background: linear-gradient(
+    112deg,
+    #7f4938 0%,
+    #a86c58 26%,
+    #c98f7c 48%,
+    #965b48 70%,
+    #7f4938 100%
+  );
+  background-size: 220% 100%;
+  background-position: 100% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 1px rgba(127, 73, 56, 0.08));
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  will-change: opacity, transform, letter-spacing;
+  transition:
+    opacity 1450ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1600ms cubic-bezier(0.22, 1, 0.36, 1),
+    letter-spacing 1850ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-position 2400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.couple-reveal__name--first {
+  transition-delay: 120ms;
+}
+
+.couple-reveal__name--second {
+  transition-delay: 520ms;
+}
+
+.couple-reveal__ampersand-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 3vw, 26px);
+  width: 100%;
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity 1350ms cubic-bezier(0.22, 1, 0.36, 1) 320ms,
+    transform 1450ms cubic-bezier(0.22, 1, 0.36, 1) 320ms;
+}
+
+.couple-reveal__flank {
+  width: clamp(28px, 6vw, 58px);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(201, 143, 124, 0.65) 50%,
+    transparent 100%
+  );
+}
+
+.couple-reveal__ampersand {
+  font-family: var(--font-serif-editorial);
+  font-style: italic;
+  font-size: clamp(1.5rem, 3.6vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--color-copper-pink);
+}
+
+/* Triggered on Stage 5 settle */
+.couple-reveal--visible .couple-reveal__rule {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+.couple-reveal--visible .couple-reveal__name {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  letter-spacing: 0.055em;
+  background-position: 0% 50%;
+}
+
+.couple-reveal--visible .couple-reveal__ampersand-row {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ==========================================================================
+   Responsive Adjustments
+   ========================================================================== */
+
+@media (max-aspect-ratio: 941/1670) {
+  .door-stage {
+    height: 100dvh;
+    width: calc(100dvh * 941 / 1670);
+  }
+
+  .open-invitation-btn {
+    min-width: min(230px, 58vw);
+    padding: 12px 24px;
+  }
+
+  .open-invitation-btn__label {
+    font-size: clamp(11px, 2.9vw, 13px);
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .open-invitation-btn {
+    min-width: 150px;
+    min-height: 36px;
+    padding: 8px 18px;
+  }
+
+  .open-invitation-btn__label {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-indent: 0.18em;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .psd-ornament--top-flower,
+  .psd-ornament--bottom-left-flower,
+  .psd-ornament--bottom-right-flower,
+  .front-light-ray {
+    animation: none !important;
+  }
+
+  .door-leaf {
+    transition-duration: 550ms;
+    transition-delay: 0ms;
+    transition-timing-function: ease-out;
+  }
+
+  .entrance-camera-rig {
+    transition-duration: 500ms;
+    transition-timing-function: ease-out;
+  }
+
+  .entrance-camera-rig--dolly,
+  .entrance-camera-rig--fading {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+
+  .reveal-screen {
+    transform: scale(1) translate3d(0, 0, 0);
+    transition-duration: 450ms;
+  }
+
+  .couple-reveal__rule,
+  .couple-reveal__name,
+  .couple-reveal__ampersand-row {
+    transition-duration: 500ms;
+    transition-delay: 0ms;
+  }
+}
